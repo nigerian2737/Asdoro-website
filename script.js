@@ -2,139 +2,37 @@
 // =========================================================
 // AS.DORO VENTURES
 // MAIN JAVASCRIPT
+// Technology • Cybersecurity • Digital Solutions
 // =========================================================
 
 document.addEventListener("DOMContentLoaded", function () {
 
     // =========================
-    // 1. MOBILE NAVIGATION
+    // 1. ELEMENT REFERENCES
     // =========================
+
+    const body = document.body;
 
     const menuToggle = document.getElementById("menu-toggle");
     const navigation = document.getElementById("primary-navigation");
 
-    if (menuToggle && navigation) {
-
-        menuToggle.addEventListener("click", function () {
-
-            const isOpen = navigation.classList.toggle("active");
-
-            menuToggle.setAttribute("aria-expanded", String(isOpen));
-            menuToggle.setAttribute(
-                "aria-label",
-                isOpen ? "Close navigation menu" : "Open navigation menu"
-            );
-
-            const menuIcon = menuToggle.querySelector("i");
-
-            if (menuIcon) {
-                menuIcon.setAttribute(
-                    "data-lucide",
-                    isOpen ? "x" : "menu"
-                );
-            }
-
-            refreshIcons();
-
-        });
-
-        // Close menu after selecting a navigation link.
-
-        navigation.querySelectorAll("a").forEach(function (link) {
-
-            link.addEventListener("click", function () {
-
-                navigation.classList.remove("active");
-
-                menuToggle.setAttribute("aria-expanded", "false");
-                menuToggle.setAttribute("aria-label", "Open navigation menu");
-
-                const menuIcon = menuToggle.querySelector("i");
-
-                if (menuIcon) {
-                    menuIcon.setAttribute("data-lucide", "menu");
-                }
-
-                refreshIcons();
-
-            });
-
-        });
-
-    }
-
-
-    // =========================
-    // 2. DARK / LIGHT THEME
-    // =========================
-
     const themeToggle = document.getElementById("theme-toggle");
-    const body = document.body;
-
-    function updateThemeIcon() {
-
-        if (!themeToggle) return;
-
-        const icon = themeToggle.querySelector("i");
-
-        if (!icon) return;
-
-        icon.setAttribute(
-            "data-lucide",
-            body.classList.contains("light-theme") ? "sun" : "moon"
-        );
-
-        refreshIcons();
-
-    }
-
-    // Restore previously selected theme.
-
-    const savedTheme = localStorage.getItem("asdoro-theme");
-
-    if (savedTheme === "light") {
-        body.classList.add("light-theme");
-    }
-
-    updateThemeIcon();
-
-    if (themeToggle) {
-
-        themeToggle.addEventListener("click", function () {
-
-            body.classList.toggle("light-theme");
-
-            const selectedTheme = body.classList.contains("light-theme")
-                ? "light"
-                : "dark";
-
-            localStorage.setItem("asdoro-theme", selectedTheme);
-
-            updateThemeIcon();
-
-        });
-
-    }
-
-
-    // =========================
-    // 3. CURRENT FOOTER YEAR
-    // =========================
 
     const currentYear = document.getElementById("current-year");
 
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
-    }
+    const contactForm = document.getElementById("contact-form");
 
 
     // =========================
-    // 4. LUCIDE ICONS
+    // 2. LUCIDE ICONS
     // =========================
 
     function refreshIcons() {
 
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
+        if (
+            window.lucide &&
+            typeof window.lucide.createIcons === "function"
+        ) {
             window.lucide.createIcons();
         }
 
@@ -144,25 +42,268 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================
-    // 5. CONTACT FORM VALIDATION
+    // 3. MOBILE NAVIGATION
     // =========================
 
-    const contactForm = document.getElementById("contact-form");
+    function closeNavigation() {
+
+        if (!menuToggle || !navigation) return;
+
+        navigation.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+
+        menuToggle.setAttribute(
+            "aria-label",
+            "Open navigation menu"
+        );
+
+        const menuIcon = menuToggle.querySelector("i");
+
+        if (menuIcon) {
+            menuIcon.setAttribute("data-lucide", "menu");
+        }
+
+        refreshIcons();
+
+    }
+
+
+    function openNavigation() {
+
+        if (!menuToggle || !navigation) return;
+
+        navigation.classList.add("active");
+
+        menuToggle.setAttribute("aria-expanded", "true");
+
+        menuToggle.setAttribute(
+            "aria-label",
+            "Close navigation menu"
+        );
+
+        const menuIcon = menuToggle.querySelector("i");
+
+        if (menuIcon) {
+            menuIcon.setAttribute("data-lucide", "x");
+        }
+
+        refreshIcons();
+
+    }
+
+
+    if (menuToggle && navigation) {
+
+        menuToggle.addEventListener("click", function () {
+
+            const isOpen = navigation.classList.contains("active");
+
+            if (isOpen) {
+                closeNavigation();
+            } else {
+                openNavigation();
+            }
+
+        });
+
+
+        // Close after selecting a navigation link.
+
+        navigation.querySelectorAll("a").forEach(function (link) {
+
+            link.addEventListener("click", closeNavigation);
+
+        });
+
+
+        // Close when clicking outside the navigation.
+
+        document.addEventListener("click", function (event) {
+
+            const clickedInsideMenu =
+                navigation.contains(event.target);
+
+            const clickedToggle =
+                menuToggle.contains(event.target);
+
+            if (!clickedInsideMenu && !clickedToggle) {
+                closeNavigation();
+            }
+
+        });
+
+
+        // Close with Escape key.
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+
+                closeNavigation();
+
+                menuToggle.focus();
+
+            }
+
+        });
+
+    }
+
+
+    // =========================
+    // 4. DARK / LIGHT THEME
+    // =========================
+
+    function getSavedTheme() {
+
+        try {
+
+            return localStorage.getItem("asdoro-theme");
+
+        } catch (error) {
+
+            return null;
+
+        }
+
+    }
+
+
+    function saveTheme(theme) {
+
+        try {
+
+            localStorage.setItem("asdoro-theme", theme);
+
+        } catch (error) {
+
+            // Theme still works for the current page
+            // even if browser storage is unavailable.
+
+        }
+
+    }
+
+
+    function updateThemeIcon() {
+
+        if (!themeToggle) return;
+
+        const icon = themeToggle.querySelector("i");
+
+        if (!icon) return;
+
+        const isLight =
+            body.classList.contains("light-theme");
+
+        icon.setAttribute(
+            "data-lucide",
+            isLight ? "sun" : "moon"
+        );
+
+        themeToggle.setAttribute(
+            "aria-label",
+            isLight ? "Switch to dark theme" : "Switch to light theme"
+        );
+
+        refreshIcons();
+
+    }
+
+
+    // Restore saved theme.
+
+    const savedTheme = getSavedTheme();
+
+    if (savedTheme === "light") {
+
+        body.classList.add("light-theme");
+
+    } else {
+
+        body.classList.remove("light-theme");
+
+    }
+
+
+    updateThemeIcon();
+
+
+    if (themeToggle) {
+
+        themeToggle.addEventListener("click", function () {
+
+            body.classList.toggle("light-theme");
+
+            const selectedTheme =
+                body.classList.contains("light-theme")
+                    ? "light"
+                    : "dark";
+
+            saveTheme(selectedTheme);
+
+            updateThemeIcon();
+
+        });
+
+    }
+
+
+    // =========================
+    // 5. AUTOMATIC FOOTER YEAR
+    // =========================
+
+    if (currentYear) {
+
+        currentYear.textContent =
+            new Date().getFullYear();
+
+    }
+
+
+    // =========================
+    // 6. CONTACT FORM VALIDATION
+    // =========================
 
     if (contactForm) {
 
         contactForm.addEventListener("submit", function (event) {
 
-            const name = document.getElementById("contact-name");
-            const email = document.getElementById("contact-email");
-            const subject = document.getElementById("contact-subject");
-            const message = document.getElementById("contact-message");
+            const name =
+                document.getElementById("contact-name");
+
+            const email =
+                document.getElementById("contact-email");
+
+            const subject =
+                document.getElementById("contact-subject");
+
+            const message =
+                document.getElementById("contact-message");
+
+
+            // Check required fields.
 
             if (
                 !name ||
                 !email ||
                 !subject ||
-                !message ||
+                !message
+            ) {
+
+                event.preventDefault();
+
+                alert(
+                    "The contact form is not configured correctly. Please try again later."
+                );
+
+                return;
+
+            }
+
+
+            if (
                 !name.value.trim() ||
                 !email.value.trim() ||
                 !subject.value.trim() ||
@@ -171,17 +312,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 event.preventDefault();
 
-                alert("Please complete all required fields.");
+                alert(
+                    "Please complete all required fields."
+                );
 
                 return;
 
             }
 
+
+            // Validate email address.
+
             if (!email.checkValidity()) {
 
                 event.preventDefault();
 
-                alert("Please enter a valid email address.");
+                alert(
+                    "Please enter a valid email address."
+                );
 
                 email.focus();
 
@@ -195,30 +343,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================
-    // 6. CLOSE MENU ON OUTSIDE CLICK
+    // 7. RESPONSIVE MENU RESET
     // =========================
 
-    document.addEventListener("click", function (event) {
+    window.addEventListener("resize", function () {
 
-        if (!menuToggle || !navigation) return;
+        if (window.innerWidth > 768) {
 
-        const clickedInsideMenu = navigation.contains(event.target);
-        const clickedToggle = menuToggle.contains(event.target);
-
-        if (!clickedInsideMenu && !clickedToggle) {
-
-            navigation.classList.remove("active");
-
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.setAttribute("aria-label", "Open navigation menu");
-
-            const menuIcon = menuToggle.querySelector("i");
-
-            if (menuIcon) {
-                menuIcon.setAttribute("data-lucide", "menu");
-            }
-
-            refreshIcons();
+            closeNavigation();
 
         }
 
@@ -226,7 +358,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =========================
-    // 7. INITIALISE ICONS
+    // 8. FINAL ICON INITIALISATION
     // =========================
 
     refreshIcons();
